@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche GLP — Chronomètre</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #f5f0e8;
+  --surface: #fffdf8;
+  --surface2: #f0ebe0;
+  --border: #d4c9b0;
+  --accent: #c85a00;
+  --accent2: #0057a8;
+  --accent3: #1a7a4a;
+  --text: #1a1208;
+  --muted: #7a6a50;
+  --code-bg: #1a1208;
+  --code-text: #f5c842;
+  --red: #c0392b;
+  --blue: #0057a8;
+  --green: #1a7a4a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* HERO */
+.hero {
+  background: var(--text);
+  color: var(--bg);
+  padding: 3rem 2rem 2.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '⏱';
+  position: absolute;
+  font-size: 18rem;
+  opacity: 0.04;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  border: 1px solid rgba(245,200,66,0.4);
+  color: var(--code-text);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.hero h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  line-height: 1;
+}
+.hero h1 span { color: var(--code-text); }
+.hero p { color: rgba(255,255,255,0.6); font-size: 1rem; }
+
+/* NAV */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--text);
+  padding: 0.7rem 1.5rem;
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 2px solid var(--accent);
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.6);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.nav-btn:hover, .nav-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* MAIN */
+.main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* SECTION */
+.section { display: none; animation: fadeUp 0.3s ease; }
+.section.visible { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* SECTION TITLE */
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 0.3rem;
+}
+.section-title span { color: var(--accent); }
+.section-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+.section-divider {
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  margin-bottom: 2rem;
+  border-radius: 2px;
+}
+
+/* CARD */
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 1.2rem;
+  overflow: hidden;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  gap: 1rem;
+  border-left: 4px solid transparent;
+  transition: border-color 0.2s;
+}
+.card.open .card-header { border-left-color: var(--accent); }
+.card-title { font-weight: 600; font-size: 0.95rem; }
+.card-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+.tag-red { background: rgba(192,57,43,0.12); color: var(--red); border: 1px solid rgba(192,57,43,0.25); }
+.tag-blue { background: rgba(0,87,168,0.12); color: var(--blue); border: 1px solid rgba(0,87,168,0.25); }
+.tag-green { background: rgba(26,122,74,0.12); color: var(--green); border: 1px solid rgba(26,122,74,0.25); }
+.tag-orange { background: rgba(200,90,0,0.12); color: var(--accent); border: 1px solid rgba(200,90,0,0.25); }
+.card-arrow { color: var(--muted); font-size: 0.75rem; transition: transform 0.2s; flex-shrink: 0; }
+.card.open .card-arrow { transform: rotate(180deg); }
+.card-body { display: none; padding: 0 1.2rem 1.2rem; }
+.card.open .card-body { display: block; }
+.card-body > *:first-child { margin-top: 0.8rem; }
+
+/* CONTENT */
+p.txt { font-size: 0.9rem; line-height: 1.75; color: #3a2e1e; margin-bottom: 0.6rem; }
+h4.sub { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 1rem 0 0.4rem; }
+h4.sub:first-child { margin-top: 0; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  padding: 1rem 1.2rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.7rem 0;
+}
+pre .kw { color: #c792ea; }
+pre .cl { color: #82aaff; }
+pre .cm { color: #546e7a; font-style: italic; }
+pre .st { color: #c3e88d; }
+pre .nm { color: #f78c6c; }
+
+code { font-family: 'DM Mono', monospace; font-size: 0.82rem; background: var(--surface2); padding: 0.1rem 0.4rem; border-radius: 3px; color: var(--accent); }
+
+.tip {
+  background: rgba(0,87,168,0.07);
+  border-left: 3px solid var(--accent2);
+  padding: 0.7rem 1rem;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.87rem;
+  color: #003d7a;
+  margin: 0.7rem 0;
+}
+.warn {
+  background: rgba(200,90,0,0.07);
+  border-left: 3px solid var(--accent);
+  padding: 0.7rem 1rem;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.87rem;
+  color: #7a3500;
+  margin: 0.7rem 0;
+}
+.good {
+  background: rgba(26,122,74,0.07);
+  border-left: 3px solid var(--accent3);
+  padding: 0.7rem 1rem;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.87rem;
+  color: #0d4a2a;
+  margin: 0.7rem 0;
+}
+
+ul.lst { list-style: none; margin: 0.4rem 0; }
+ul.lst li { padding: 0.25rem 0 0.25rem 1.2rem; font-size: 0.88rem; color: #3a2e1e; line-height: 1.5; position: relative; }
+ul.lst li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-family: 'DM Mono', monospace; }
+
+/* TABLE */
+.tbl-wrap { overflow-x: auto; margin: 0.7rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th { background: var(--surface2); padding: 0.5rem 0.8rem; text-align: left; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border); }
+td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--surface2); vertical-align: top; line-height: 1.5; color: #3a2e1e; }
+td:first-child { font-family: 'DM Mono', monospace; color: var(--accent2); font-size: 0.8rem; font-weight: 500; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+/* SVG SCHEMA */
+.schema-wrap {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 1.2rem;
+  margin: 0.7rem 0;
+  overflow-x: auto;
+}
+.schema-wrap svg { display: block; margin: 0 auto; }
+
+/* INHERITANCE DIAGRAM */
+.inherit-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 1rem 0;
+}
+.class-box {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 1.2rem;
+  text-align: center;
+  min-width: 160px;
+  position: relative;
+}
+.class-box.root { border-color: var(--accent); background: rgba(200,90,0,0.06); }
+.class-box.mid { border-color: var(--accent2); background: rgba(0,87,168,0.06); }
+.class-box.leaf { border-color: var(--accent3); background: rgba(26,122,74,0.06); }
+.class-box .cls-name { font-family: 'DM Mono', monospace; font-weight: 500; font-size: 0.9rem; }
+.class-box .cls-type { font-size: 0.7rem; color: var(--muted); margin-bottom: 0.2rem; font-family: 'DM Mono', monospace; }
+.arrow-down { width: 2px; height: 28px; background: var(--muted); margin: 0 auto; position: relative; }
+.arrow-down::after { content: '▼'; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 0.7rem; }
+.children-row { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+
+/* QUIZ */
+.quiz-item {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+  margin: 0.5rem 0;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  font-size: 0.88rem;
+}
+.quiz-item:hover { border-color: var(--accent); }
+.quiz-q { font-weight: 600; color: var(--text); }
+.quiz-a {
+  display: none;
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: rgba(26,122,74,0.08);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: #0d4a2a;
+  border: 1px solid rgba(26,122,74,0.2);
+}
+.quiz-a.show { display: block; }
+
+/* CLOCK SVG DEMO */
+.clock-demo { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; margin: 1rem 0; }
+.clock-item { text-align: center; }
+.clock-item p { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-top: 0.4rem; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">GLP — Mini Projet 01</div>
+  <h1>⏱ Chrono<span>meter</span></h1>
+  <p>Fiche de révision complète · Package chrono · 6 classes · Viser le 20/20</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="show('overview')">📦 Vue d'ensemble</button>
+  <button class="nav-btn" onclick="show('counter')">Counter</button>
+  <button class="nav-btn" onclick="show('bounded')">BoundedCounter</button>
+  <button class="nav-btn" onclick="show('cyclic')">CyclicCounter</button>
+  <button class="nav-btn" onclick="show('chronometer')">Chronometer</button>
+  <button class="nav-btn" onclick="show('gui')">ChronometerGUI</button>
+  <button class="nav-btn" onclick="show('dashboard')">Dashboard</button>
+  <button class="nav-btn" onclick="show('graphics')">🎨 Java Graphics</button>
+  <button class="nav-btn" onclick="show('threading')">🔀 Java Threading</button>
+  <button class="nav-btn" onclick="show('animation')">✨ Animation</button>
+  <button class="nav-btn" onclick="show('schema')">📐 Schémas clés</button>
+  <button class="nav-btn" onclick="show('quiz')">🧠 Quiz</button>
+</nav>
+
+<div class="main">
+
+<!-- ===== VUE D'ENSEMBLE ===== -->
+<div class="section visible" id="section-overview">
+  <div class="section-title">Vue d'<span>ensemble</span></div>
+  <div class="section-sub">Package <code>chrono</code> · 6 classes · Architecture en héritage</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-orange">ESSENTIEL</span>
+        <span class="card-title">Structure du package — hiérarchie des classes</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Le projet Chronomètre est construit sur une <strong>hiérarchie d'héritage</strong> à 3 niveaux pour les compteurs, plus 3 classes pour l'interface graphique.</p>
+
+      <!-- Diagramme d'héritage visuel -->
+      <div class="schema-wrap">
+        <svg width="700" height="320" viewBox="0 0 700 320" font-family="'DM Mono', monospace">
+          <!-- Counter (root) -->
+          <rect x="250" y="10" width="200" height="70" rx="6" fill="#fff5ec" stroke="#c85a00" stroke-width="2"/>
+          <text x="350" y="30" text-anchor="middle" font-size="10" fill="#7a6a50">class</text>
+          <text x="350" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#c85a00">Counter</text>
+          <text x="350" y="68" text-anchor="middle" font-size="9" fill="#7a6a50">value: int</text>
+
+          <!-- Arrow Counter → BoundedCounter -->
+          <line x1="350" y1="80" x2="350" y2="120" stroke="#7a6a50" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="358" y="106" font-size="9" fill="#7a6a50">extends</text>
+
+          <!-- BoundedCounter -->
+          <rect x="200" y="120" width="300" height="75" rx="6" fill="#eef4ff" stroke="#0057a8" stroke-width="2"/>
+          <text x="350" y="140" text-anchor="middle" font-size="10" fill="#7a6a50">class</text>
+          <text x="350" y="158" text-anchor="middle" font-size="14" font-weight="bold" fill="#0057a8">BoundedCounter</text>
+          <text x="350" y="175" text-anchor="middle" font-size="9" fill="#7a6a50">max: int · min: int</text>
+
+          <!-- Arrow BoundedCounter → CyclicCounter -->
+          <line x1="350" y1="195" x2="350" y2="235" stroke="#7a6a50" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="358" y="221" font-size="9" fill="#7a6a50">extends</text>
+
+          <!-- CyclicCounter -->
+          <rect x="200" y="235" width="300" height="65" rx="6" fill="#effaf4" stroke="#1a7a4a" stroke-width="2"/>
+          <text x="350" y="255" text-anchor="middle" font-size="10" fill="#7a6a50">class</text>
+          <text x="350" y="273" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a7a4a">CyclicCounter</text>
+          <text x="350" y="290" text-anchor="middle" font-size="9" fill="#7a6a50">comportement cyclique (revient à 0)</text>
+
+          <!-- GUI classes -->
+          <rect x="10" y="120" width="160" height="65" rx="6" fill="#fff9f0" stroke="#c85a00" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="90" y="143" text-anchor="middle" font-size="11" font-weight="bold" fill="#c85a00">Chronometer</text>
+          <text x="90" y="160" text-anchor="middle" font-size="9" fill="#7a6a50">contient 3 CyclicCounter</text>
+          <text x="90" y="174" text-anchor="middle" font-size="8" fill="#7a6a50">(hour, minute, second)</text>
+
+          <rect x="530" y="120" width="160" height="65" rx="6" fill="#fff9f0" stroke="#c85a00" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="610" y="143" text-anchor="middle" font-size="11" font-weight="bold" fill="#c85a00">ChronometerGUI</text>
+          <text x="610" y="160" text-anchor="middle" font-size="9" fill="#7a6a50">JFrame + Runnable</text>
+          <text x="610" y="174" text-anchor="middle" font-size="8" fill="#7a6a50">contient Chronometer</text>
+
+          <rect x="530" y="235" width="160" height="65" rx="6" fill="#fff9f0" stroke="#1a7a4a" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="610" y="258" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a7a4a">Dashboard</text>
+          <text x="610" y="275" text-anchor="middle" font-size="9" fill="#7a6a50">extends JPanel</text>
+          <text x="610" y="289" text-anchor="middle" font-size="8" fill="#7a6a50">dessine les 3 aiguilles</text>
+
+          <!-- Relation Chronometer uses CyclicCounter -->
+          <line x1="170" y1="152" x2="200" y2="200" stroke="#0057a8" stroke-width="1" stroke-dasharray="4,3"/>
+          <!-- Relation GUI uses Chronometer -->
+          <line x1="530" y1="152" x2="170" y2="152" stroke="#c85a00" stroke-width="1" stroke-dasharray="4,3"/>
+          <!-- GUI uses Dashboard -->
+          <line x1="610" y1="185" x2="610" y2="235" stroke="#1a7a4a" stroke-width="1" stroke-dasharray="4,3"/>
+
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+              <path d="M0,0 L0,8 L8,4 z" fill="#7a6a50"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Classe</th><th>Rôle principal</th><th>Hérite de</th></tr>
+          <tr><td>Counter</td><td>Compteur entier simple — incrément / décrément libre</td><td>—</td></tr>
+          <tr><td>BoundedCounter</td><td>Compteur avec min et max — bloqué aux bornes</td><td>Counter</td></tr>
+          <tr><td>CyclicCounter</td><td>Compteur borné qui repart à 0 quand il dépasse max</td><td>BoundedCounter</td></tr>
+          <tr><td>Chronometer</td><td>Compose 3 CyclicCounter (h/m/s) et gère la logique temps</td><td>—</td></tr>
+          <tr><td>ChronometerGUI</td><td>Interface graphique principale, gère le thread</td><td>JFrame, Runnable</td></tr>
+          <tr><td>Dashboard</td><td>Dessine les 3 aiguilles graphiques sur un panneau</td><td>JPanel</td></tr>
+        </table>
+      </div>
+
+      <div class="tip">💡 <strong>Point clé exam :</strong> L'héritage Counter → BoundedCounter → CyclicCounter est un exemple parfait du principe <strong>Open/Closed</strong> : chaque classe étend le comportement sans modifier le code parent.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-blue">CONCEPT</span>
+        <span class="card-title">Ce que retient le prof — question type exam</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">La question 1.1 du contrôle 2024-2025 demande : <em>"réalisez un schéma annoté qui explique comment le chronomètre graphique est dessiné à l'aide des calculs basés sur les 3 valeurs (heure, minute, seconde)"</em></p>
+      <div class="warn">⚠️ Le prof veut voir : la formule de conversion valeur → radian, le calcul X/Y de la position de l'aiguille, et comment ça se traduit graphiquement sur le Dashboard.</div>
+      <ul class="lst">
+        <li>La <strong>formule radian</strong> : <code>(-valeur/30) × π + π/2</code></li>
+        <li>Le calcul de la <strong>position X</strong> : <code>centreX + rayon × cos(radian)</code></li>
+        <li>Le calcul de la <strong>position Y</strong> : <code>centreY - rayon × sin(radian)</code></li>
+        <li>Le <strong>repaint()</strong> qui redessine le Dashboard à chaque seconde</li>
+        <li>Le <strong>Thread</strong> qui fait avancer le chrono toutes les 1000ms</li>
+      </ul>
+      <div class="good">✅ Tout ça est expliqué en détail dans les onglets "Schémas clés" et "ChronometerGUI".</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COUNTER ===== -->
+<div class="section" id="section-counter">
+  <div class="section-title"><span>Counter</span></div>
+  <div class="section-sub">Classe de base — compteur entier simple</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-red">CLASSE</span>
+        <span class="card-title">Counter — attributs et méthodes</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <h4 class="sub">Attribut</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Nom</th><th>Type</th><th>Visibilité</th><th>Rôle</th></tr>
+          <tr><td>value</td><td>int</td><td>private</td><td>La valeur entière courante du compteur</td></tr>
+        </table>
+      </div>
+      <h4 class="sub">Méthodes</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Méthode</th><th>Retour</th><th>Ce qu'elle fait</th></tr>
+          <tr><td>Counter(int value)</td><td>—</td><td>Constructeur : initialise value</td></tr>
+          <tr><td>getValue()</td><td>int</td><td>Retourne la valeur courante</td></tr>
+          <tr><td>increment()</td><td>void</td><td>Augmente value de 1 → value++</td></tr>
+          <tr><td>decrement()</td><td>void</td><td>Diminue value de 1 → value--</td></tr>
+          <tr><td>setValue(int)</td><td>void</td><td>Modifie directement value (protected — uniquement pour sous-classes)</td></tr>
+        </table>
+      </div>
+      <h4 class="sub">Code source complet</h4>
+      <pre><span class="kw">public class</span> <span class="cl">Counter</span> {
+    <span class="kw">private int</span> value;
+
+    <span class="kw">public</span> <span class="cl">Counter</span>(<span class="kw">int</span> value) {
+        <span class="kw">this</span>.value = value;
+    }
+
+    <span class="kw">public int</span> getValue() { <span class="kw">return</span> value; }
+
+    <span class="kw">public void</span> increment() { value++; }
+
+    <span class="kw">public void</span> decrement() { value--; }
+
+    <span class="kw">protected void</span> setValue(<span class="kw">int</span> value) { <span class="kw">this</span>.value = value; }
+}</pre>
+      <div class="tip">💡 <strong>Pourquoi setValue() est protected ?</strong> Pour que les sous-classes (BoundedCounter, CyclicCounter) puissent modifier la valeur directement, mais que les classes extérieures ne le fassent pas.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-blue">CONCEPT</span>
+        <span class="card-title">Pourquoi cette classe de base existe ?</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Counter définit le comportement <strong>le plus général</strong> d'un compteur : sans limite, sans logique cyclique. Les sous-classes <em>spécialisent</em> ce comportement.</p>
+      <ul class="lst">
+        <li><strong>Réutilisabilité :</strong> BoundedCounter et CyclicCounter héritent des méthodes de base sans les réécrire</li>
+        <li><strong>Extensibilité :</strong> On peut créer d'autres types de compteurs sans toucher à Counter</li>
+        <li><strong>Encapsulation :</strong> value est private, accessible uniquement via getValue() / setValue()</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BOUNDED COUNTER ===== -->
+<div class="section" id="section-bounded">
+  <div class="section-title"><span>BoundedCounter</span></div>
+  <div class="section-sub">Compteur avec bornes min et max — bloque aux limites</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-red">CLASSE</span>
+        <span class="card-title">BoundedCounter — attributs et méthodes</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <h4 class="sub">Nouveaux attributs (hérités de Counter + ces 2 nouveaux)</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Nom</th><th>Type</th><th>Visibilité</th><th>Rôle</th></tr>
+          <tr><td>max</td><td>int</td><td>private</td><td>Valeur maximale autorisée</td></tr>
+          <tr><td>min</td><td>int</td><td>private</td><td>Valeur minimale autorisée</td></tr>
+        </table>
+      </div>
+      <h4 class="sub">Méthodes (override de Counter)</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Méthode</th><th>Comportement</th></tr>
+          <tr><td>increment()</td><td>N'incrémente QUE si value &lt; max — sinon ne fait rien</td></tr>
+          <tr><td>decrement()</td><td>Ne décrémente QUE si value &gt; min — sinon ne fait rien</td></tr>
+          <tr><td>getMax()</td><td>Retourne max</td></tr>
+          <tr><td>getMin()</td><td>Retourne min</td></tr>
+        </table>
+      </div>
+      <h4 class="sub">Code source</h4>
+      <pre><span class="kw">public class</span> <span class="cl">BoundedCounter</span> <span class="kw">extends</span> <span class="cl">Counter</span> {
+    <span class="kw">private int</span> max;
+    <span class="kw">private int</span> min;
+
+    <span class="kw">public</span> <span class="cl">BoundedCounter</span>(<span class="kw">int</span> value, <span class="kw">int</span> max, <span class="kw">int</span> min) {
+        <span class="kw">super</span>(value); <span class="cm">// appelle Counter(value)</span>
+        <span class="kw">this</span>.max = max;
+        <span class="kw">this</span>.min = min;
+    }
+
+    @Override
+    <span class="kw">public void</span> increment() {
+        <span class="kw">if</span> (getValue() &lt; max) { <span class="kw">super</span>.increment(); }
+        <span class="cm">// sinon : bloqué, ne fait rien</span>
+    }
+
+    @Override
+    <span class="kw">public void</span> decrement() {
+        <span class="kw">if</span> (getValue() &gt; min) { <span class="kw">super</span>.decrement(); }
+    }
+}</pre>
+      <div class="tip">💡 <strong>@Override</strong> : le mot-clé qui indique qu'on redéfinit une méthode héritée. Java vérifie que la signature correspond bien à la méthode parente.</div>
+      <div class="tip">💡 <strong>super.increment()</strong> : appelle la méthode increment() de Counter (la classe parente). On réutilise la logique existante plutôt que de la réécrire.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-blue">EXEMPLE</span>
+        <span class="card-title">Simulation du comportement</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Exemple avec <code>new BoundedCounter(0, 5, 0)</code> :</p>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Action</th><th>value avant</th><th>value après</th><th>Raison</th></tr>
+          <tr><td>increment()</td><td>3</td><td>4</td><td>4 &lt; 5 (max) → OK</td></tr>
+          <tr><td>increment()</td><td>5</td><td>5</td><td>5 = max → bloqué</td></tr>
+          <tr><td>decrement()</td><td>0</td><td>0</td><td>0 = min → bloqué</td></tr>
+          <tr><td>decrement()</td><td>3</td><td>2</td><td>3 &gt; 0 (min) → OK</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CYCLIC COUNTER ===== -->
+<div class="section" id="section-cyclic">
+  <div class="section-title"><span>CyclicCounter</span></div>
+  <div class="section-sub">Compteur cyclique — repart à 0 quand il dépasse max</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-red">CLASSE</span>
+        <span class="card-title">CyclicCounter — le cœur du chronomètre</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">CyclicCounter <strong>n'a pas de nouveaux attributs</strong> — il hérite tout de BoundedCounter. La seule différence est dans le comportement de increment() et decrement().</p>
+      <h4 class="sub">Comportement cyclique</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Méthode</th><th>Comportement CyclicCounter</th><th>vs BoundedCounter</th></tr>
+          <tr><td>increment()</td><td>Si value = max → repart à min (0). Sinon → value++</td><td>BoundedCounter bloque à max</td></tr>
+          <tr><td>decrement()</td><td>Si value = min → repart à max (59). Sinon → value--</td><td>BoundedCounter bloque à min</td></tr>
+          <tr><td>toString()</td><td>Retourne Chronometer.transform(value) → "05" ou "42"</td><td>Pas de toString() dans parent</td></tr>
+        </table>
+      </div>
+      <h4 class="sub">Code source</h4>
+      <pre><span class="kw">public class</span> <span class="cl">CyclicCounter</span> <span class="kw">extends</span> <span class="cl">BoundedCounter</span> {
+
+    <span class="kw">public</span> <span class="cl">CyclicCounter</span>(<span class="kw">int</span> value, <span class="kw">int</span> max, <span class="kw">int</span> min) {
+        <span class="kw">super</span>(value, max, min);
+    }
+
+    @Override
+    <span class="kw">public void</span> increment() {
+        <span class="kw">if</span> (getValue() &lt; getMax()) {
+            <span class="kw">super</span>.increment();       <span class="cm">// BoundedCounter.increment()</span>
+        } <span class="kw">else</span> {
+            setValue(getMin());        <span class="cm">// repart à 0 !</span>
+        }
+    }
+
+    @Override
+    <span class="kw">public void</span> decrement() {
+        <span class="kw">if</span> (getValue() &gt; getMin()) {
+            <span class="kw">super</span>.decrement();
+        } <span class="kw">else</span> {
+            setValue(getMax());        <span class="cm">// repart à 59 !</span>
+        }
+    }
+
+    @Override
+    <span class="kw">public</span> <span class="cl">String</span> toString() {
+        <span class="kw">return</span> <span class="cl">Chronometer</span>.transform(getValue());
+        <span class="cm">// transforme 5 → "05", 42 → "42"</span>
+    }
+}</pre>
+      <div class="warn">⚠️ <strong>Dans le chronomètre :</strong> les 3 CyclicCounter sont créés avec <code>new CyclicCounter(0, 59, 0)</code> — ils comptent de 0 à 59, puis reviennent à 0 automatiquement.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-blue">EXEMPLE</span>
+        <span class="card-title">Simulation — la seconde passe à 60</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Avec <code>new CyclicCounter(0, 59, 0)</code> :</p>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Action</th><th>value avant</th><th>value après</th><th>Raison</th></tr>
+          <tr><td>increment()</td><td>58</td><td>59</td><td>58 &lt; 59 → super.increment()</td></tr>
+          <tr><td>increment()</td><td>59</td><td>0</td><td>59 = max → setValue(0) ← CYCLIQUE !</td></tr>
+          <tr><td>toString()</td><td>5</td><td>"05"</td><td>transform(5) ajoute le "0" devant</td></tr>
+          <tr><td>toString()</td><td>42</td><td>"42"</td><td>42 ≥ 10 → pas de "0" ajouté</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHRONOMETER ===== -->
+<div class="section" id="section-chronometer">
+  <div class="section-title"><span>Chronometer</span></div>
+  <div class="section-sub">Logique métier — compose 3 CyclicCounter</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-red">CLASSE</span>
+        <span class="card-title">Chronometer — attributs et méthodes</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <h4 class="sub">Attributs (composition — pas d'héritage !)</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Nom</th><th>Type</th><th>Valeur initiale</th><th>Rôle</th></tr>
+          <tr><td>hour</td><td>CyclicCounter</td><td>new CyclicCounter(0, 59, 0)</td><td>Compteur des heures</td></tr>
+          <tr><td>minute</td><td>CyclicCounter</td><td>new CyclicCounter(0, 59, 0)</td><td>Compteur des minutes</td></tr>
+          <tr><td>second</td><td>CyclicCounter</td><td>new CyclicCounter(0, 59, 0)</td><td>Compteur des secondes</td></tr>
+        </table>
+      </div>
+      <h4 class="sub">Méthodes</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Méthode</th><th>Ce qu'elle fait</th></tr>
+          <tr><td>increment()</td><td>Incrémente second. Si second revient à 0 → incrémente minute. Si minute revient à 0 → incrémente hour.</td></tr>
+          <tr><td>decrement()</td><td>Même logique en sens inverse</td></tr>
+          <tr><td>getHour()</td><td>Retourne le CyclicCounter des heures</td></tr>
+          <tr><td>getMinute()</td><td>Retourne le CyclicCounter des minutes</td></tr>
+          <tr><td>getSecond()</td><td>Retourne le CyclicCounter des secondes</td></tr>
+          <tr><td>toString()</td><td>Retourne "HH : MM : SS" (ex: "01 : 05 : 42")</td></tr>
+          <tr><td>transform(int)</td><td>STATIQUE — convertit un entier en String avec zéro devant si &lt; 10</td></tr>
+          <tr><td>init()</td><td>Remet hour, minute, second à 0 (bouton Clear)</td></tr>
+        </table>
+      </div>
+      <h4 class="sub">Code source — la logique increment()</h4>
+      <pre><span class="kw">public void</span> increment() {
+    second.increment();
+    <span class="kw">if</span> (second.getValue() == 0) {   <span class="cm">// second a bouclé à 0 !</span>
+        minute.increment();
+        <span class="kw">if</span> (minute.getValue() == 0) { <span class="cm">// minute a bouclé à 0 !</span>
+            hour.increment();
+        }
+    }
+}
+
+<span class="kw">public static</span> <span class="cl">String</span> transform(<span class="kw">int</span> value) {
+    <span class="kw">if</span> (value &lt; 10) <span class="kw">return</span> <span class="st">"0"</span> + value; <span class="cm">// 5 → "05"</span>
+    <span class="kw">return</span> <span class="cl">String</span>.valueOf(value);          <span class="cm">// 42 → "42"</span>
+}</pre>
+      <div class="tip">💡 <strong>Composition vs Héritage :</strong> Chronometer ne hérite PAS de CyclicCounter. Il en <em>contient</em> 3. C'est le design "HAS-A" (a un) vs "IS-A" (est un). Un chronomètre N'EST PAS un compteur — il EN POSSÈDE.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-blue">ALGO</span>
+        <span class="card-title">Comment fonctionne la propagation des secondes aux minutes</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">La propagation exploite le comportement cyclique : quand second.getValue() == 0 après un increment(), c'est que second vient de passer de 59 à 0 → donc une minute s'est écoulée.</p>
+      <div class="schema-wrap">
+        <svg width="600" height="160" viewBox="0 0 600 160">
+          <!-- Boxes -->
+          <rect x="10" y="60" width="120" height="50" rx="5" fill="#effaf4" stroke="#1a7a4a" stroke-width="1.5"/>
+          <text x="70" y="80" text-anchor="middle" font-size="11" font-weight="bold" font-family="'DM Mono'" fill="#1a7a4a">second</text>
+          <text x="70" y="98" text-anchor="middle" font-size="10" font-family="'DM Mono'" fill="#3a2e1e">59 → 0</text>
+
+          <rect x="200" y="60" width="120" height="50" rx="5" fill="#eef4ff" stroke="#0057a8" stroke-width="1.5"/>
+          <text x="260" y="80" text-anchor="middle" font-size="11" font-weight="bold" font-family="'DM Mono'" fill="#0057a8">minute</text>
+          <text x="260" y="98" text-anchor="middle" font-size="10" font-family="'DM Mono'" fill="#3a2e1e">+1</text>
+
+          <rect x="390" y="60" width="120" height="50" rx="5" fill="#fff5ec" stroke="#c85a00" stroke-width="1.5"/>
+          <text x="450" y="80" text-anchor="middle" font-size="11" font-weight="bold" font-family="'DM Mono'" fill="#c85a00">hour</text>
+          <text x="450" y="98" text-anchor="middle" font-size="10" font-family="'DM Mono'" fill="#3a2e1e">+1</text>
+
+          <!-- Arrows -->
+          <line x1="130" y1="85" x2="195" y2="85" stroke="#1a7a4a" stroke-width="1.5" marker-end="url(#a2)"/>
+          <text x="162" y="76" text-anchor="middle" font-size="9" font-family="'DM Mono'" fill="#7a6a50">si ==0</text>
+
+          <line x1="320" y1="85" x2="385" y2="85" stroke="#0057a8" stroke-width="1.5" marker-end="url(#a2)"/>
+          <text x="352" y="76" text-anchor="middle" font-size="9" font-family="'DM Mono'" fill="#7a6a50">si ==0</text>
+
+          <!-- Labels haut -->
+          <text x="70" y="45" text-anchor="middle" font-size="9" font-family="'DM Mono'" fill="#7a6a50">second.increment()</text>
+          <text x="70" y="57" text-anchor="middle" font-size="9" font-family="'DM Mono'" fill="#7a6a50">a bouclé ?</text>
+
+          <!-- Labels bas -->
+          <text x="70" y="130" text-anchor="middle" font-size="8.5" fill="#7a6a50" font-family="'DM Mono'">0 à 59, boucle</text>
+          <text x="260" y="130" text-anchor="middle" font-size="8.5" fill="#7a6a50" font-family="'DM Mono'">0 à 59, boucle</text>
+          <text x="450" y="130" text-anchor="middle" font-size="8.5" fill="#7a6a50" font-family="'DM Mono'">0 à 59, boucle</text>
+
+          <defs>
+            <marker id="a2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+              <path d="M0,0 L0,8 L8,4 z" fill="#7a6a50"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GUI ===== -->
+<div class="section" id="section-gui">
+  <div class="section-title"><span>ChronometerGUI</span></div>
+  <div class="section-sub">Interface graphique + Thread + Actions boutons</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-red">CLASSE</span>
+        <span class="card-title">ChronometerGUI — attributs et méthodes clés</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <h4 class="sub">Ce qu'elle étend / implémente</h4>
+      <ul class="lst">
+        <li><strong>extends JFrame</strong> : c'est une fenêtre graphique Swing</li>
+        <li><strong>implements Runnable</strong> : peut être exécutée dans un Thread (méthode run() obligatoire)</li>
+      </ul>
+      <h4 class="sub">Attributs importants</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Nom</th><th>Type</th><th>Rôle</th></tr>
+          <tr><td>chronometer</td><td>Chronometer</td><td>La logique métier (les compteurs)</td></tr>
+          <tr><td>dashboard</td><td>Dashboard</td><td>Le panneau graphique avec les aiguilles</td></tr>
+          <tr><td>CHRONO_SPEED</td><td>int = 1000</td><td>Délai en ms entre chaque tick (1 seconde)</td></tr>
+          <tr><td>stop</td><td>boolean = true</td><td>Flag qui contrôle l'état Start/Pause du thread</td></tr>
+          <tr><td>startButton</td><td>JButton</td><td>Bouton Start/Pause</td></tr>
+          <tr><td>clearButton</td><td>JButton</td><td>Bouton Clear (reset)</td></tr>
+          <tr><td>hourValue / minuteValue / secondValue</td><td>JLabel</td><td>Affichage textuel des valeurs</td></tr>
+        </table>
+      </div>
+      <h4 class="sub">La méthode run() — cœur du thread</h4>
+      <pre><span class="kw">public void</span> run() {
+    <span class="kw">while</span> (!stop) {
+        <span class="kw">try</span> {
+            <span class="cl">Thread</span>.sleep(<span class="nm">CHRONO_SPEED</span>); <span class="cm">// attend 1000ms</span>
+        } <span class="kw">catch</span> (<span class="cl">InterruptedException</span> e) { ... }
+
+        chronometer.increment();    <span class="cm">// avance le chrono</span>
+
+        <span class="kw">if</span> (!stop) {
+            updateValues();         <span class="cm">// met à jour l'affichage</span>
+        }
+    }
+}</pre>
+      <div class="tip">💡 <strong>Pourquoi implements Runnable ?</strong> Pour pouvoir lancer le chrono dans un Thread séparé. Sans ça, l'interface se bloquerait pendant que le chrono tourne.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-blue">CALCUL</span>
+        <span class="card-title">updateValues() — la méthode qui dessine les aiguilles</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">C'est ici que se passent les calculs pour positionner les aiguilles. <strong>C'est la réponse à la question 1.1 du contrôle !</strong></p>
+      <pre><span class="kw">private void</span> updateValues() {
+    <span class="cm">// 1. Mise à jour textuelle (les JLabel)</span>
+    hourValue.setText(hour.toString() + <span class="st">" "</span>);
+    minuteValue.setText(minute.toString() + <span class="st">" "</span>);
+    secondValue.setText(second.toString() + <span class="st">" "</span>);
+
+    <span class="cm">// 2. Calcul des positions graphiques des aiguilles</span>
+    <span class="kw">double</span> hourRadian = calculateRadian(hour.getValue());
+    dashboard.setHourPositionX((<span class="kw">int</span>) (<span class="nm">150</span> + <span class="nm">100</span> * Math.cos(hourRadian)));
+    dashboard.setHourPositionY((<span class="kw">int</span>) (<span class="nm">150</span> - <span class="nm">100</span> * Math.sin(hourRadian)));
+
+    <span class="kw">double</span> minuteRadian = calculateRadian(minute.getValue());
+    dashboard.setMinutePositionX((<span class="kw">int</span>) (<span class="nm">400</span> + <span class="nm">100</span> * Math.cos(minuteRadian)));
+    dashboard.setMinutePositionY((<span class="kw">int</span>) (<span class="nm">150</span> - <span class="nm">100</span> * Math.sin(minuteRadian)));
+
+    <span class="kw">double</span> secondRadian = calculateRadian(second.getValue());
+    dashboard.setSecondPositionX((<span class="kw">int</span>) (<span class="nm">650</span> + <span class="nm">100</span> * Math.cos(secondRadian)));
+    dashboard.setSecondPositionY((<span class="kw">int</span>) (<span class="nm">150</span> - <span class="nm">100</span> * Math.sin(secondRadian)));
+
+    dashboard.repaint(); <span class="cm">// redessine le Dashboard !</span>
+}
+
+<span class="kw">private double</span> calculateRadian(<span class="kw">float</span> value) {
+    <span class="kw">return</span> ((-value / <span class="nm">30</span>) * Math.PI) + (Math.PI / <span class="nm">2</span>);
+}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-green">ACTIONS</span>
+        <span class="card-title">Classes internes — StartStopAction et ClearAction</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Classe interne</th><th>Déclencheur</th><th>Ce qu'elle fait</th></tr>
+          <tr><td>StartStopAction</td><td>Clic sur startButton</td><td>Si stop=true → lance un nouveau Thread(instance). Si stop=false → met stop=true (pause)</td></tr>
+          <tr><td>ClearAction</td><td>Clic sur clearButton</td><td>Met stop=true, remet le texte du bouton à "Start", appelle chronometer.init() puis updateValues()</td></tr>
+        </table>
+      </div>
+      <pre><span class="kw">private class</span> <span class="cl">StartStopAction</span> <span class="kw">implements</span> <span class="cl">ActionListener</span> {
+    <span class="kw">public void</span> actionPerformed(<span class="cl">ActionEvent</span> e) {
+        <span class="kw">if</span> (!stop) {
+            stop = <span class="kw">true</span>;
+            startButton.setText(<span class="st">" Start "</span>);
+        } <span class="kw">else</span> {
+            stop = <span class="kw">false</span>;
+            startButton.setText(<span class="st">" Pause "</span>);
+            <span class="cl">Thread</span> t = <span class="kw">new</span> <span class="cl">Thread</span>(instance); <span class="cm">// instance = this de ChronometerGUI</span>
+            t.start(); <span class="cm">// démarre run()</span>
+        }
+    }
+}</pre>
+      <div class="tip">💡 <strong>instance</strong> est une référence à <code>this</code> de ChronometerGUI, stockée comme attribut pour être accessible depuis les classes internes.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="section" id="section-dashboard">
+  <div class="section-title"><span>Dashboard</span></div>
+  <div class="section-sub">Affichage graphique — les 3 aiguilles</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-red">CLASSE</span>
+        <span class="card-title">Dashboard — attributs et méthodes</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Dashboard est <strong>uniquement responsable de l'affichage</strong>. Aucun calcul ici — il reçoit les positions X/Y calculées par ChronometerGUI et les dessine.</p>
+      <h4 class="sub">Attributs — positions des pointes d'aiguilles</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Attribut</th><th>Valeur init.</th><th>Rôle</th></tr>
+          <tr><td>hourPositionX / Y</td><td>400 / 50</td><td>Coordonnées de la pointe de l'aiguille des heures</td></tr>
+          <tr><td>minutePositionX / Y</td><td>400 / 50</td><td>Coordonnées de la pointe de l'aiguille des minutes</td></tr>
+          <tr><td>secondPositionX / Y</td><td>400 / 50</td><td>Coordonnées de la pointe de l'aiguille des secondes</td></tr>
+        </table>
+      </div>
+      <h4 class="sub">paintComponent(Graphics g) — la méthode de dessin</h4>
+      <pre><span class="kw">public void</span> paintComponent(<span class="cl">Graphics</span> g) {
+    <span class="kw">super</span>.paintComponent(g);      <span class="cm">// efface l'ancien dessin</span>
+
+    g.setColor(<span class="cl">Color</span>.BLUE);
+    g.drawOval(<span class="nm">300</span>, <span class="nm">50</span>, <span class="nm">200</span>, <span class="nm">200</span>); <span class="cm">// cercle central</span>
+
+    <span class="cm">// Aiguille heure (BLEUE) — centre (400,150) vers pointe</span>
+    g.drawLine(<span class="nm">400</span>, <span class="nm">150</span>, hourPositionX+<span class="nm">250</span>, hourPositionY);
+
+    <span class="cm">// Aiguille minute (ROUGE)</span>
+    g.setColor(<span class="cl">Color</span>.RED);
+    g.drawLine(<span class="nm">400</span>, <span class="nm">150</span>, minutePositionX, minutePositionY);
+
+    <span class="cm">// Aiguille seconde (NOIRE)</span>
+    g.setColor(<span class="cl">Color</span>.BLACK);
+    g.drawLine(<span class="nm">400</span>, <span class="nm">150</span>, secondPositionX-<span class="nm">250</span>, secondPositionY);
+}</pre>
+      <div class="tip">💡 <strong>paintComponent()</strong> est appelée automatiquement quand on fait <code>dashboard.repaint()</code>. C'est le mécanisme Swing pour redessiner un JPanel.</div>
+      <div class="warn">⚠️ Dashboard n'a <strong>aucune logique métier</strong>. C'est voulu : on sépare les calculs (ChronometerGUI) de l'affichage (Dashboard). Principe de responsabilité unique !</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCHÉMAS CLÉS ===== -->
+<!-- ===== JAVA GRAPHICS ===== -->
+<div class="section" id="section-graphics">
+  <div class="section-title">Java <span>Graphics</span></div>
+  <div class="section-sub">Dessiner avec Swing — paintComponent, Graphics, drawOval, drawLine</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-memorize">PAR CŒUR</span>
+        <span class="card-title">Le mécanisme de dessin Swing</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">En Swing, on ne dessine JAMAIS directement sur la fenêtre. On passe par le mécanisme <strong>paintComponent(Graphics g)</strong> qui est appelé automatiquement par Swing quand le composant doit être redessiné.</p>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Élément</th><th>Rôle</th><th>Dans le Chronomètre</th></tr>
+          <tr><td>JPanel</td><td>Composant graphique de base qu'on peut dessiner</td><td>Dashboard extends JPanel</td></tr>
+          <tr><td>paintComponent(Graphics g)</td><td>Méthode appelée automatiquement pour (re)dessiner</td><td>Dashboard.paintComponent() dessine les aiguilles</td></tr>
+          <tr><td>Graphics g</td><td>Contexte graphique — objet qui contient les outils de dessin</td><td>Passé en paramètre par Swing</td></tr>
+          <tr><td>super.paintComponent(g)</td><td>Efface le dessin précédent (fond blanc)</td><td>Appelé en 1er dans paintComponent()</td></tr>
+          <tr><td>repaint()</td><td>Demande à Swing de rappeler paintComponent() très bientôt</td><td>Appelé dans updateValues() après chaque seconde</td></tr>
+        </table>
+      </div>
+      <div class="warn">⚠️ <strong>JAMAIS</strong> appeler paintComponent() directement ! On appelle <code>repaint()</code> et Swing se charge d'appeler paintComponent() au bon moment, sur le bon thread (EDT).</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-practice">PRATIQUER</span>
+        <span class="card-title">Les méthodes Graphics utilisées dans Dashboard</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Méthode Graphics</th><th>Paramètres</th><th>Ce qu'elle dessine</th></tr>
+          <tr><td>g.setColor(Color.BLUE)</td><td>Une couleur</td><td>Fixe la couleur pour les prochains dessins</td></tr>
+          <tr><td>g.drawOval(x, y, w, h)</td><td>coin haut-gauche, largeur, hauteur</td><td>Dessine un ovale (cercle si w=h) — le cadran</td></tr>
+          <tr><td>g.drawLine(x1, y1, x2, y2)</td><td>point départ, point arrivée</td><td>Dessine une ligne — les aiguilles</td></tr>
+        </table>
+      </div>
+      <pre><span class="kw">protected void</span> paintComponent(<span class="cl">Graphics</span> g) {
+    <span class="kw">super</span>.paintComponent(g);     <span class="cm">// 1. efface l'ancien dessin</span>
+
+    g.setColor(<span class="cl">Color</span>.BLUE);
+    g.drawOval(<span class="nb">300</span>, <span class="nb">50</span>, <span class="nb">200</span>, <span class="nb">200</span>); <span class="cm">// 2. dessine le cadran circulaire</span>
+
+    <span class="cm">// 3. aiguille des heures (bleue) — du centre à la pointe calculée</span>
+    g.drawLine(<span class="nb">400</span>, <span class="nb">150</span>, hourPositionX+<span class="nb">250</span>, hourPositionY);
+
+    g.setColor(<span class="cl">Color</span>.RED);
+    g.drawLine(<span class="nb">400</span>, <span class="nb">150</span>, minutePositionX, minutePositionY);  <span class="cm">// rouge</span>
+
+    g.setColor(<span class="cl">Color</span>.BLACK);
+    g.drawLine(<span class="nb">400</span>, <span class="nb">150</span>, secondPositionX-<span class="nb">250</span>, secondPositionY); <span class="cm">// noire</span>
+}</pre>
+      <div class="tip">💡 <strong>Coordonnées Swing :</strong> le point (0,0) est en <strong>haut à gauche</strong>. X croît vers la droite, Y croît vers le <strong>bas</strong> (inversé par rapport aux maths). C'est pourquoi on utilise <code>centreY - rayon×sin(θ)</code> et non +.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-understand">COMPRENDRE</span>
+        <span class="card-title">Pourquoi Dashboard extends JPanel ?</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <ul class="lst">
+        <li><strong>JPanel</strong> est le composant Swing de base pour créer des zones personnalisées</li>
+        <li>En héritant de JPanel, Dashboard hérite du mécanisme de dessin Swing : <code>paintComponent()</code> sera appelé automatiquement</li>
+        <li>On peut ajouter Dashboard dans la fenêtre principale (JFrame) comme n'importe quel composant Swing</li>
+        <li><code>setPreferredSize()</code> permet de définir la taille souhaitée du panneau</li>
+      </ul>
+      <div class="tip">💡 <strong>Pattern :</strong> Dashboard est un exemple de <strong>Template Method</strong> graphique — JPanel définit le squelette (gérer le cycle de vie graphique), Dashboard redéfinit <code>paintComponent()</code> pour son dessin spécifique.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JAVA THREADING ===== -->
+<div class="section" id="section-threading">
+  <div class="section-title">Java <span>Threading</span></div>
+  <div class="section-sub">Runnable, Thread, EDT — le cœur de l'animation</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-memorize">PAR CŒUR</span>
+        <span class="card-title">Pourquoi un Thread séparé pour le chronomètre ?</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Swing tourne sur un thread spécial appelé <strong>EDT (Event Dispatch Thread)</strong>. C'est lui qui gère tous les clics, les événements et les dessins. Si on faisait dormir ce thread (Thread.sleep), l'interface se bloquerait complètement — plus de clics, plus de dessin, fenêtre gelée !</p>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Thread</th><th>Rôle</th><th>Dans le Chronomètre</th></tr>
+          <tr><td>EDT (Event Dispatch Thread)</td><td>Gère l'interface graphique — clics, dessins, événements</td><td>Gère les boutons Start/Clear et les repaints</td></tr>
+          <tr><td>Thread Chrono</td><td>Thread séparé créé manuellement</td><td>Fait dormir 1000ms puis incrémente le chrono en boucle</td></tr>
+        </table>
+      </div>
+      <pre><span class="cm">// Sans Thread séparé → interface GELÉE :</span>
+<span class="kw">while</span> (<span class="kw">true</span>) {
+    <span class="cl">Thread</span>.sleep(<span class="nb">1000</span>);  <span class="cm">// ← gèle l'EDT → plus de clics possible !</span>
+    chronometer.increment();
+}
+
+<span class="cm">// Avec Thread séparé → interface FLUIDE :</span>
+<span class="cl">Thread</span> chronoThread = <span class="kw">new</span> <span class="cl">Thread</span>(instance); <span class="cm">// instance = ChronometerGUI</span>
+chronoThread.start(); <span class="cm">// ← lance run() dans un nouveau thread</span>
+<span class="cm">// L'EDT est libre → boutons, repaints fonctionnent normalement</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-memorize">PAR CŒUR</span>
+        <span class="card-title">implements Runnable vs extends Thread</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="tbl-wrap">
+        <table>
+          <tr><th></th><th>implements Runnable</th><th>extends Thread</th></tr>
+          <tr><td>Méthode obligatoire</td><td>run()</td><td>run() (override)</td></tr>
+          <tr><td>Lancer le thread</td><td>new Thread(instance).start()</td><td>instance.start()</td></tr>
+          <tr><td>Héritage</td><td>Peut encore hériter d'une autre classe (ex: JFrame)</td><td>Ne peut plus hériter (Java = 1 seul héritage)</td></tr>
+          <tr><td>Dans le Chronomètre</td><td>✅ ChronometerGUI implements Runnable ET extends JFrame</td><td>❌ impossible : déjà extends JFrame</td></tr>
+        </table>
+      </div>
+      <div class="tip">💡 <strong>ChronometerGUI implements Runnable</strong> car elle hérite déjà de JFrame. En Java, on ne peut hériter que d'une seule classe. Runnable est une interface, donc pas de conflit.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-understand">COMPRENDRE</span>
+        <span class="card-title">Le flag stop — Start / Pause / Clear</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Le booléen <code>stop</code> contrôle l'état du chronomètre. La boucle <code>while(!stop)</code> dans run() s'arrête quand stop devient true.</p>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Action utilisateur</th><th>Ce qui se passe</th><th>Valeur de stop</th></tr>
+          <tr><td>Clic Start</td><td>stop=false, nouveau Thread lancé, bouton → "Pause"</td><td>false → run() tourne</td></tr>
+          <tr><td>Clic Pause</td><td>stop=true, bouton → "Start"</td><td>true → run() s'arrête</td></tr>
+          <tr><td>Clic Clear</td><td>stop=true, chronometer.init() → tout à 0, updateValues()</td><td>true</td></tr>
+        </table>
+      </div>
+      <pre><span class="kw">public void</span> run() {
+    <span class="kw">while</span> (!stop) {             <span class="cm">// tourne tant que stop=false</span>
+        <span class="cl">Thread</span>.sleep(<span class="nb">1000</span>);      <span class="cm">// attend 1 seconde</span>
+        chronometer.increment();  <span class="cm">// avance le chrono</span>
+        <span class="kw">if</span> (!stop) {             <span class="cm">// vérifie qu'on n'a pas mis pause pendant le sleep</span>
+            updateValues();       <span class="cm">// met à jour l'affichage</span>
+        }
+    }
+}  <span class="cm">// quand stop=true → run() se termine → thread mort</span></pre>
+      <div class="warn">⚠️ Le double check <code>if(!stop)</code> après increment() évite d'appeler updateValues() si l'utilisateur a cliqué Pause pendant le Thread.sleep(). Détail subtil mais important !</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ANIMATION ===== -->
+<div class="section" id="section-animation">
+  <div class="section-title">Animation <span>logicielle</span></div>
+  <div class="section-sub">Comment créer une animation fluide avec Swing</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-memorize">PAR CŒUR</span>
+        <span class="card-title">Le principe de l'animation — boucle Effacer/Calculer/Redessiner</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Une animation logicielle repose sur un principe simple : <strong>effacer l'ancien dessin, calculer la nouvelle position, redessiner</strong>. Répété très rapidement, ça crée l'illusion du mouvement.</p>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Étape</th><th>Ce qui se passe</th><th>Dans le Chronomètre</th></tr>
+          <tr><td>1. Attendre</td><td>Thread.sleep(1000ms)</td><td>On attend 1 seconde</td></tr>
+          <tr><td>2. Mettre à jour l'état</td><td>Changer les valeurs</td><td>chronometer.increment() → les compteurs avancent</td></tr>
+          <tr><td>3. Calculer les positions</td><td>Mathématiques → pixels</td><td>calculateRadian() + cos/sin → X,Y de chaque aiguille</td></tr>
+          <tr><td>4. Signaler le redessin</td><td>repaint()</td><td>dashboard.repaint() → Swing appelle paintComponent()</td></tr>
+          <tr><td>5. Effacer + Redessiner</td><td>super.paintComponent() puis les drawLine()</td><td>Dashboard efface et redessine les 3 aiguilles</td></tr>
+          <tr><td>6. Recommencer</td><td>Retour étape 1</td><td>while(!stop) continue la boucle</td></tr>
+        </table>
+      </div>
+      <div class="tip">💡 <strong>Clé de l'animation :</strong> <code>super.paintComponent(g)</code> efface le fond à chaque frame — sans ça, les anciennes aiguilles resteraient à l'écran et se superposeraient aux nouvelles.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-understand">COMPRENDRE</span>
+        <span class="card-title">La chaîne complète — de l'algorithme à l'écran</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Voici la séquence exacte que le prof veut voir maîtrisée :</p>
+      <pre><span class="cm">// 1. ALGORITHME — convertir valeur (0-59) en angle</span>
+<span class="kw">double</span> θ = ((-valeur / <span class="nb">30.0</span>) * Math.PI) + (Math.PI / <span class="nb">2</span>);
+<span class="cm">//   valeur=0  → θ=π/2   → 12h (haut)</span>
+<span class="cm">//   valeur=15 → θ=0     → 3h  (droite)</span>
+<span class="cm">//   valeur=30 → θ=-π/2  → 6h  (bas)</span>
+<span class="cm">//   valeur=45 → θ=-π    → 9h  (gauche)</span>
+
+<span class="cm">// 2. CONCEPTION — convertir angle en coordonnées pixel</span>
+<span class="kw">int</span> X = (<span class="kw">int</span>) (centreX + rayon * Math.cos(θ));
+<span class="kw">int</span> Y = (<span class="kw">int</span>) (centreY - rayon * Math.sin(θ)); <span class="cm">// ← MOINS car Y inversé en Swing</span>
+
+<span class="cm">// 3. PROGRAMMATION — passer les coordonnées au Dashboard</span>
+dashboard.setMinutePositionX(X);
+dashboard.setMinutePositionY(Y);
+
+<span class="cm">// 4. ANIMATION — déclencher le redessin</span>
+dashboard.repaint(); <span class="cm">// → paintComponent() → g.drawLine(centre, X, Y)</span></pre>
+      <div class="warn">⚠️ <strong>Le signe moins sur Y</strong> est le point le plus souvent demandé à l'exam. En mathématiques sin(π/2)=1 → haut. En Swing, Y=0 est en HAUT et croît vers le bas → il faut soustraire : centreY - rayon×sin(θ).</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-understand">COMPRENDRE</span>
+        <span class="card-title">repaint() vs paintComponent() — la distinction clé</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="tbl-wrap">
+        <table>
+          <tr><th></th><th>repaint()</th><th>paintComponent()</th></tr>
+          <tr><td>Appelé par</td><td>Notre code (updateValues())</td><td>Swing automatiquement (après repaint())</td></tr>
+          <tr><td>Thread</td><td>Thread Chrono</td><td>EDT (Event Dispatch Thread)</td></tr>
+          <tr><td>Ce qu'il fait</td><td>Marque le composant comme "à redessiner"</td><td>Exécute réellement le dessin</td></tr>
+          <tr><td>Immédiat ?</td><td>Non — asynchrone</td><td>Oui — quand Swing le décide</td></tr>
+        </table>
+      </div>
+      <div class="tip">💡 <strong>repaint() est asynchrone !</strong> Il ne dessine pas immédiatement. Il dit à Swing "dessine quand tu peux". Swing regroupe parfois plusieurs repaint() en un seul appel de paintComponent() pour optimiser. C'est pour ça qu'on ne doit JAMAIS appeler paintComponent() directement.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="section-schema">
+  <div class="section-title">Schémas <span>clés</span></div>
+  <div class="section-sub">Les schémas annotés pour répondre à la question 1.1 du contrôle</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-orange">EXAM Q1.1</span>
+        <span class="card-title">Schéma : comment le chronomètre graphique est dessiné</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p class="txt">Voici le schéma complet à reproduire à l'examen pour la question 1.1 :</p>
+      <div class="schema-wrap">
+        <svg width="680" height="420" viewBox="0 0 680 420" font-family="'DM Sans', sans-serif">
+
+          <!-- ÉTAPE 1 : Thread tick -->
+          <rect x="10" y="10" width="160" height="65" rx="5" fill="#fff5ec" stroke="#c85a00" stroke-width="1.5"/>
+          <text x="90" y="32" text-anchor="middle" font-size="10" fill="#7a6a50" font-family="'DM Mono'">Thread</text>
+          <text x="90" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#c85a00">Thread.sleep(1000)</text>
+          <text x="90" y="64" text-anchor="middle" font-size="9" fill="#7a6a50">chaque seconde</text>
+
+          <!-- Arrow 1 -->
+          <line x1="170" y1="42" x2="215" y2="42" stroke="#7a6a50" stroke-width="1.5" marker-end="url(#ar)"/>
+
+          <!-- ÉTAPE 2 : increment -->
+          <rect x="215" y="10" width="160" height="65" rx="5" fill="#effaf4" stroke="#1a7a4a" stroke-width="1.5"/>
+          <text x="295" y="32" text-anchor="middle" font-size="10" fill="#7a6a50" font-family="'DM Mono'">Chronometer</text>
+          <text x="295" y="50" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a7a4a">increment()</text>
+          <text x="295" y="65" text-anchor="middle" font-size="9" fill="#7a6a50">second/minute/hour++</text>
+
+          <!-- Arrow 2 -->
+          <line x1="375" y1="42" x2="420" y2="42" stroke="#7a6a50" stroke-width="1.5" marker-end="url(#ar)"/>
+
+          <!-- ÉTAPE 3 : updateValues -->
+          <rect x="420" y="10" width="160" height="65" rx="5" fill="#eef4ff" stroke="#0057a8" stroke-width="1.5"/>
+          <text x="500" y="32" text-anchor="middle" font-size="10" fill="#7a6a50" font-family="'DM Mono'">ChronometerGUI</text>
+          <text x="500" y="50" text-anchor="middle" font-size="11" font-weight="bold" fill="#0057a8">updateValues()</text>
+          <text x="500" y="65" text-anchor="middle" font-size="9" fill="#7a6a50">calculs + repaint</text>
+
+          <!-- FORMULE BOX -->
+          <rect x="10" y="110" width="640" height="130" rx="6" fill="#fffdf8" stroke="#d4c9b0" stroke-width="1.5"/>
+          <text x="330" y="128" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1208">Formule de calcul — calculateRadian(valeur)</text>
+
+          <rect x="25" y="138" width="295" height="90" rx="4" fill="#f0ebe0" stroke="#d4c9b0"/>
+          <text x="172" y="158" text-anchor="middle" font-size="10" fill="#7a6a50" font-family="'DM Mono'">RADIAN</text>
+          <text x="172" y="178" text-anchor="middle" font-size="12" font-weight="bold" fill="#c85a00" font-family="'DM Mono'">θ = (-v/30) × π + π/2</text>
+          <text x="172" y="196" text-anchor="middle" font-size="9" fill="#7a6a50">v=0 → θ=π/2 (midi / 12h)</text>
+          <text x="172" y="212" text-anchor="middle" font-size="9" fill="#7a6a50">v=15 → θ=0 (3h / droite)</text>
+          <text x="172" y="226" text-anchor="middle" font-size="9" fill="#7a6a50">v=30 → θ=-π/2 (6h / bas)</text>
+
+          <rect x="345" y="138" width="290" height="90" rx="4" fill="#f0ebe0" stroke="#d4c9b0"/>
+          <text x="490" y="158" text-anchor="middle" font-size="10" fill="#7a6a50" font-family="'DM Mono'">POSITION (X, Y)</text>
+          <text x="490" y="176" text-anchor="middle" font-size="11" font-weight="bold" fill="#0057a8" font-family="'DM Mono'">X = centreX + R × cos(θ)</text>
+          <text x="490" y="196" text-anchor="middle" font-size="11" font-weight="bold" fill="#c85a00" font-family="'DM Mono'">Y = centreY - R × sin(θ)</text>
+          <text x="490" y="216" text-anchor="middle" font-size="9" fill="#7a6a50">R = 100px (rayon aiguille)</text>
+          <text x="490" y="228" text-anchor="middle" font-size="9" fill="#7a6a50">- sin car Y inversé en Java !</text>
+
+          <!-- 3 HORLOGES -->
+          <text x="120" y="270" text-anchor="middle" font-size="11" font-weight="bold" fill="#0057a8">Heure</text>
+          <text x="120" y="284" text-anchor="middle" font-size="9" fill="#7a6a50" font-family="'DM Mono'">centre (150, 150)</text>
+          <!-- Cercle heure -->
+          <circle cx="120" cy="330" r="55" fill="none" stroke="#0057a8" stroke-width="1.5"/>
+          <circle cx="120" cy="330" r="3" fill="#0057a8"/>
+          <line x1="120" y1="330" x2="120" y2="285" stroke="#0057a8" stroke-width="2.5"/>
+          <text x="128" y="295" font-size="8" fill="#0057a8">heure=0</text>
+
+          <text x="340" y="270" text-anchor="middle" font-size="11" font-weight="bold" fill="#c0392b">Minute</text>
+          <text x="340" y="284" text-anchor="middle" font-size="9" fill="#7a6a50" font-family="'DM Mono'">centre (400, 150)</text>
+          <!-- Cercle minute -->
+          <circle cx="340" cy="330" r="55" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+          <circle cx="340" cy="330" r="3" fill="#c0392b"/>
+          <line x1="340" y1="330" x2="378" y2="295" stroke="#c0392b" stroke-width="2.5"/>
+          <text x="380" y="292" font-size="8" fill="#c0392b">minute=15</text>
+
+          <text x="560" y="270" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a1208">Seconde</text>
+          <text x="560" y="284" text-anchor="middle" font-size="9" fill="#7a6a50" font-family="'DM Mono'">centre (650, 150)</text>
+          <!-- Cercle seconde -->
+          <circle cx="560" cy="330" r="55" fill="none" stroke="#1a1208" stroke-width="1.5"/>
+          <circle cx="560" cy="330" r="3" fill="#1a1208"/>
+          <line x1="560" y1="330" x2="560" y2="385" stroke="#1a1208" stroke-width="2.5"/>
+          <text x="568" y="390" font-size="8" fill="#1a1208">second=30</text>
+
+          <!-- repaint arrow -->
+          <line x1="500" y1="75" x2="500" y2="105" stroke="#0057a8" stroke-width="1.5" marker-end="url(#ar)"/>
+          <text x="508" y="95" font-size="9" fill="#0057a8">dashboard</text>
+          <text x="508" y="106" font-size="9" fill="#0057a8">.repaint()</text>
+
+          <defs>
+            <marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+              <path d="M0,0 L0,8 L8,4 z" fill="#7a6a50"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+      <div class="good">✅ Ce schéma répond exactement à la question 1.1 du contrôle. Le prof veut voir : le thread qui tick toutes les secondes → increment() → calculateRadian() → setPosition() → repaint().</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-orange">EXAM</span>
+        <span class="card-title">Schéma : héritage complet des compteurs</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="schema-wrap">
+        <svg width="640" height="300" viewBox="0 0 640 300" font-family="'DM Mono', monospace">
+          <!-- Counter -->
+          <rect x="220" y="10" width="200" height="75" rx="5" fill="#fff5ec" stroke="#c85a00" stroke-width="2"/>
+          <text x="320" y="30" text-anchor="middle" font-size="10" fill="#7a6a50">class</text>
+          <text x="320" y="48" text-anchor="middle" font-size="14" font-weight="bold" fill="#c85a00">Counter</text>
+          <text x="320" y="64" text-anchor="middle" font-size="9" fill="#7a6a50">- value: int</text>
+          <text x="320" y="76" text-anchor="middle" font-size="9" fill="#7a6a50">+ increment() + decrement() + getValue()</text>
+
+          <!-- Arrow -->
+          <line x1="320" y1="85" x2="320" y2="115" stroke="#7a6a50" stroke-width="1.5" marker-end="url(#a3)"/>
+          <text x="330" y="104" font-size="9" fill="#c85a00">extends</text>
+
+          <!-- BoundedCounter -->
+          <rect x="170" y="115" width="300" height="80" rx="5" fill="#eef4ff" stroke="#0057a8" stroke-width="2"/>
+          <text x="320" y="135" text-anchor="middle" font-size="10" fill="#7a6a50">class</text>
+          <text x="320" y="153" text-anchor="middle" font-size="14" font-weight="bold" fill="#0057a8">BoundedCounter</text>
+          <text x="320" y="168" text-anchor="middle" font-size="9" fill="#7a6a50">- max: int  - min: int</text>
+          <text x="320" y="182" text-anchor="middle" font-size="9" fill="#7a6a50">+ increment() @Override  + decrement() @Override</text>
+
+          <!-- Arrow -->
+          <line x1="320" y1="195" x2="320" y2="225" stroke="#7a6a50" stroke-width="1.5" marker-end="url(#a3)"/>
+          <text x="330" y="215" font-size="9" fill="#0057a8">extends</text>
+
+          <!-- CyclicCounter -->
+          <rect x="170" y="225" width="300" height="65" rx="5" fill="#effaf4" stroke="#1a7a4a" stroke-width="2"/>
+          <text x="320" y="245" text-anchor="middle" font-size="10" fill="#7a6a50">class</text>
+          <text x="320" y="263" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a7a4a">CyclicCounter</text>
+          <text x="320" y="278" text-anchor="middle" font-size="9" fill="#7a6a50">+ increment() @Override  + decrement() @Override  + toString()</text>
+
+          <!-- Annotations -->
+          <text x="30" y="48" font-size="9" fill="#c85a00">Compteur libre</text>
+          <text x="30" y="62" font-size="9" fill="#7a6a50">sans limites</text>
+
+          <text x="30" y="158" font-size="9" fill="#0057a8">Compteur borné</text>
+          <text x="30" y="172" font-size="9" fill="#7a6a50">bloqué à min/max</text>
+
+          <text x="30" y="265" font-size="9" fill="#1a7a4a">Compteur cyclique</text>
+          <text x="30" y="279" font-size="9" fill="#7a6a50">boucle à min/max</text>
+
+          <!-- Usage -->
+          <text x="490" y="263" font-size="9" fill="#1a7a4a">Utilisé par :</text>
+          <text x="490" y="277" font-size="9" fill="#7a6a50">Chronometer × 3</text>
+          <text x="490" y="290" font-size="8" fill="#7a6a50">(hour, minute, second)</text>
+
+          <defs>
+            <marker id="a3" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+              <path d="M0,0 L0,8 L8,4 z" fill="#7a6a50"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div class="section" id="section-quiz">
+  <div class="section-title">Quiz <span>éclair</span></div>
+  <div class="section-sub">Clique pour révéler la réponse — questions type exam</div>
+  <div class="section-divider"></div>
+
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-orange">EXAM</span>
+        <span class="card-title">Questions type contrôle GLP</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+
+      <div class="quiz-item" onclick="toggleQuiz(this)">
+        <div class="quiz-q">Quelle est la hiérarchie des 3 classes de compteurs ? Décris le rôle de chacune.</div>
+        <div class="quiz-a">Counter (compteur libre, value++/--) → BoundedCounter (ajoute min/max, bloque aux bornes) → CyclicCounter (ajoute le comportement cyclique : repart à 0 quand dépasse max). Chaque niveau hérite et spécialise le précédent.</div>
+      </div>
+
+      <div class="quiz-item" onclick="toggleQuiz(this)">
+        <div class="quiz-q">Quelle formule convertit une valeur (0-59) en radians pour positionner une aiguille ?</div>
+        <div class="quiz-a">θ = (-valeur / 30) × π + π/2. Cette formule place valeur=0 à 12h (haut), valeur=15 à 3h (droite), valeur=30 à 6h (bas). Le signe négatif inverse le sens pour aller dans le sens horaire.</div>
+      </div>
+
+      <div class="quiz-item" onclick="toggleQuiz(this)">
+        <div class="quiz-q">Comment calcule-t-on les coordonnées X et Y de la pointe d'une aiguille ?</div>
+        <div class="quiz-a">X = centreX + rayon × cos(θ) et Y = centreY - rayon × sin(θ). Le signe moins sur Y est car en Java/Swing l'axe Y est inversé (0 en haut, croît vers le bas).</div>
+      </div>
+
+      <div class="quiz-item" onclick="toggleQuiz(this)">
+        <div class="quiz-q">Pourquoi ChronometerGUI implements Runnable ?</div>
+        <div class="quiz-a">Pour pouvoir lancer le chronomètre dans un Thread séparé. Runnable impose la méthode run() qui contient la boucle while(!stop){ Thread.sleep(1000); chronometer.increment(); updateValues(); }. Sans thread, l'interface graphique se bloquerait.</div>
+      </div>
+
+      <div class="quiz-item" onclick="toggleQuiz(this)">
+        <div class="quiz-q">Quelle est la différence entre BoundedCounter et CyclicCounter lors d'un increment() à max ?</div>
+        <div class="quiz-a">BoundedCounter : bloque, ne fait rien (if getValue() < max sinon rien). CyclicCounter : repart à min (setValue(getMin())). Exemple : à 59, BoundedCounter reste à 59, CyclicCounter repart à 0.</div>
+      </div>
+
+      <div class="quiz-item" onclick="toggleQuiz(this)">
+        <div class="quiz-q">Quel est le rôle de la méthode statique transform(int value) dans Chronometer ?</div>
+        <div class="quiz-a">Elle convertit un entier en String avec un "0" devant si < 10. Ex: transform(5) → "05", transform(42) → "42". Utilisée par CyclicCounter.toString() pour afficher le temps toujours sur 2 chiffres.</div>
+      </div>
+
+      <div class="quiz-item" onclick="toggleQuiz(this)">
+        <div class="quiz-q">Pourquoi Dashboard ne fait aucun calcul ? Quel principe cela respecte-t-il ?</div>
+        <div class="quiz-a">Principe de responsabilité unique (Single Responsibility Principle) : Dashboard est uniquement responsable de l'affichage. Les calculs sont faits dans ChronometerGUI.updateValues(). Cela permet de modifier l'affichage sans toucher à la logique, et vice versa.</div>
+      </div>
+
+      <div class="quiz-item" onclick="toggleQuiz(this)">
+        <div class="quiz-q">Comment la propagation seconde → minute → heure fonctionne-t-elle dans Chronometer.increment() ?</div>
+        <div class="quiz-a">On incrémente second. Si second.getValue() == 0 (il vient de boucler de 59 à 0), on incrémente minute. Si minute.getValue() == 0 aussi, on incrémente hour. C'est la détection de la remise à zéro cyclique.</div>
+      </div>
+
+      <div class="quiz-item" onclick="toggleQuiz(this)">
+        <div class="quiz-q">Donne la différence entre héritage (IS-A) et composition (HAS-A) avec un exemple du projet.</div>
+        <div class="quiz-a">IS-A (héritage) : CyclicCounter EST-UN BoundedCounter → extends. HAS-A (composition) : Chronometer A-UN CyclicCounter (hour) → attribut. Dans Chronometer, on préfère la composition car un chronomètre n'est pas un compteur, il en utilise plusieurs.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem">
+        <span class="card-tag tag-green">ALLER PLUS LOIN</span>
+        <span class="card-title">Concepts avancés — pour le 20/20</span>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <h4 class="sub">Design Pattern utilisé : Template Method (implicite)</h4>
+      <p class="txt">La hiérarchie Counter → BoundedCounter → CyclicCounter ressemble au pattern <strong>Template Method</strong> : Counter définit le squelette (increment/decrement), les sous-classes redéfinissent le comportement spécifique avec @Override.</p>
+
+      <h4 class="sub">Principe SOLID respectés</h4>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Principe</th><th>Application dans Chronomètre</th></tr>
+          <tr><td>S — Single Responsibility</td><td>Dashboard ne fait que dessiner. Chronometer ne fait que la logique temps. ChronometerGUI gère l'interface.</td></tr>
+          <tr><td>O — Open/Closed</td><td>On peut créer un nouveau type de compteur sans modifier Counter ou BoundedCounter.</td></tr>
+          <tr><td>L — Liskov Substitution</td><td>Un CyclicCounter peut remplacer un BoundedCounter partout où il est utilisé.</td></tr>
+        </table>
+      </div>
+
+      <h4 class="sub">Multi-threading dans ce projet</h4>
+      <ul class="lst">
+        <li><strong>Thread UI</strong> (Event Dispatch Thread Swing) : gère les boutons, dessine l'interface</li>
+        <li><strong>Thread chrono</strong> : créé quand on clique Start, fait dormir 1000ms puis increment()</li>
+        <li><strong>Problème potentiel</strong> : si on clique Start plusieurs fois rapidement, plusieurs threads peuvent se lancer → le flag <code>stop</code> devrait être <code>volatile</code> en production</li>
+      </ul>
+
+      <h4 class="sub">Pourquoi repaint() et pas drawLine() directement ?</h4>
+      <p class="txt">Swing utilise un mécanisme de rendu différé. On ne dessine pas directement sur la fenêtre — on marque le composant comme "à redessiner" avec <code>repaint()</code>, et Swing appellera <code>paintComponent()</code> au bon moment sur le bon thread.</p>
+
+      <div class="good">✅ <strong>Pour aller plus loin :</strong> On pourrait améliorer le projet avec le pattern Observer — Chronometer notifierait automatiquement Dashboard à chaque tick, sans que ChronometerGUI ait besoin de faire le lien.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- fin main -->
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('visible');
+  event.target.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function toggle(header) {
+  header.parentElement.classList.toggle('open');
+}
+function toggleQuiz(el) {
+  el.querySelector('.quiz-a').classList.toggle('show');
+}
+</script>
+</body>
+</html>
